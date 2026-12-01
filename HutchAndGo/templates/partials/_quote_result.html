@@ -1,0 +1,33 @@
+{# HTMX partial: simple cost quote result card. Rendered by calculate_shipping view. #}
+{% if state == 'success' %}
+<div class="quote-card quote-card--success" role="status" aria-live="polite">
+    <p class="quote-card__label">Estimated Cost · {{ transport_label }}</p>
+    <p class="quote-card__price">₹{{ cost|floatformat:2 }}</p>
+    <div class="quote-card__meta">
+        <span class="quote-chip">⚖️ {{ weight_display|default:weight }}</span>
+        <span class="quote-chip">🌍 {{ zone_label }}</span>
+        <span class="quote-chip">⏱️ ETA: {{ eta }}</span>
+    </div>
+    {% if sender_info or dest_info %}
+    <div style="font-size: 13px; color: #6b5c4d; margin: 10px 0 8px; padding: 6px 12px; background: rgba(181, 101, 29, 0.08); border-radius: 6px; font-weight: 500;">
+        📍 <strong>Route:</strong> {{ sender_info }} ➔ {{ dest_info }}
+    </div>
+    {% endif %}
+    <ul class="quote-breakdown">
+        {% for label, value in breakdown %}
+        <li><span>{{ label }}</span><span>{{ value }}</span></li>
+        {% endfor %}
+    </ul>
+</div>
+{% elif state == 'error' %}
+<div class="quote-card quote-card--error" role="alert">
+    <p class="quote-card__label">Cannot calculate yet</p>
+    <p class="quote-card__message">{{ message }}</p>
+</div>
+{% else %}
+<div class="quote-card quote-card--idle">
+    <p class="quote-card__label">Estimated Cost</p>
+    <p class="quote-card__price quote-card__price--muted">₹—</p>
+    <p class="quote-card__message">Enter weight and select transport mode to see live pricing.</p>
+</div>
+{% endif %}

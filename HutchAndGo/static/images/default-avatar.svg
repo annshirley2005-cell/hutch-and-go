@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Neutral circular background -->
+  <circle cx="64" cy="64" r="64" fill="#E8DFD3"/>
+  <!-- Head silhouette -->
+  <circle cx="64" cy="48" r="22" fill="#6B5C4D"/>
+  <!-- Shoulders silhouette -->
+  <path d="M64 78 C42 78 24 94 24 112 C24 118 28 122 32 122 L96 122 C100 122 104 118 104 112 C104 94 86 78 64 78 Z" fill="#6B5C4D"/>
+</svg>

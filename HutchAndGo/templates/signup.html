@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Hutch and Go</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-page">
+
+    <!-- Header with logo, slogan, and return link -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="Hutch and Go logo" class="logo-img">
+            <span class="brand-name">Hutch and Go</span>
+        </div>
+        <div class="header-right">
+            <p class="brand-slogan">Your parcel, our promise.</p>
+            <a href="{% url 'index' %}" class="back-link">Back to Home</a>
+        </div>
+    </header>
+
+    <main class="auth-main signup-main">
+        <section class="card auth-card" aria-labelledby="signup-title">
+            <div class="auth-heading">
+                <p class="eyebrow">Create your account</p>
+                <h1 id="signup-title">Sign Up for Hutch and Go</h1>
+                <p>Fill in the form below to create your account.</p>
+            </div>
+
+            {% if messages %}
+            <div class="messages" style="margin-bottom: 15px;">
+                {% for message in messages %}
+                <p class="form-status {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="alert">
+                    {{ message }}
+                </p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- JavaScript checks this form before it is sent. -->
+            <form id="signup-form" class="login-form" action="{% url 'signup' %}" method="post" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input
+                        type="text"
+                        id="signup-name"
+                        name="name"
+                        class="form-input"
+                        placeholder="Enter your full name"
+                        value="{{ name|default:'' }}"
+                        autocomplete="name"
+                        required
+                        aria-describedby="name-error"
+                    >
+                    <p id="name-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="signup-email"
+                        name="email"
+                        class="form-input"
+                        placeholder="Enter your email address"
+                        value="{{ email|default:'' }}"
+                        autocomplete="email"
+                        required
+                        aria-describedby="email-error"
+                    >
+                    <p id="email-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input
+                        type="text"
+                        id="signup-username"
+                        name="username"
+                        class="form-input"
+                        placeholder="Create a username"
+                        value="{{ username|default:'' }}"
+                        autocomplete="username"
+                        required
+                        aria-describedby="signup-username-error"
+                    >
+                    <p id="signup-username-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input
+                        type="password"
+                        id="signup-password"
+                        name="password"
+                        class="form-input"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                        aria-describedby="signup-password-error"
+                    >
+                    <p id="signup-password-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-confirm">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="signup-confirm"
+                        name="confirm-password"
+                        class="form-input"
+                        placeholder="Enter the password again"
+                        autocomplete="new-password"
+                        required
+                        aria-describedby="confirm-error"
+                    >
+                    <p id="confirm-error" class="field-error" role="alert"></p>
+                </div>
+
+                <button type="submit" class="btn btn-submit btn-full">Create Account</button>
+                <p id="signup-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-note">
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Hutch and Go Courier & Logistics Ltd. Built for learning purposes.
+    </footer>
+
+    <script src="{% static 'js/script.js' %}" defer></script>
+</body>
+
+</html>

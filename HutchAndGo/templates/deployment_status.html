@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Deployment Status | {{ brand_name }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Header navigation -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="{{ brand_name }} logo" class="logo-img">
+            <span class="brand-name">{{ brand_name }}</span>
+        </div>
+
+        <div class="header-right">
+            <p class="brand-slogan">{{ slogan }}</p>
+            <div class="account-links" aria-label="Navigation links">
+                <a href="{% url 'index' %}" class="header-link">Home</a>
+                <a href="{% url 'shipment_list' %}" class="header-link">Shipments</a>
+                <a href="{% url 'track_page' %}" class="header-link">Track Parcel</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account' %}" class="header-link">My Account</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="header-link">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Deployment Title Banner -->
+        <section class="welcome-banner">
+            <h2>Courier Service &amp; Parcel Tracking Deployment Status</h2>
+            <p>
+                Real-time operational health, WSGI server configuration, database connectivity, and static distribution for the <strong>{{ brand_name }}</strong> web platform.
+            </p>
+        </section>
+
+        <!-- System Status Summary Card -->
+        <section id="deployment-overview">
+            <div class="card highlight-card" style="margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <span style="font-size: 13px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Overall Deployment Health</span>
+                        <h3 style="margin: 4px 0 0; color: #2d6a3f; display: flex; align-items: center; gap: 8px;">
+                            <span style="display: inline-block; width: 12px; height: 12px; background-color: #2d6a3f; border-radius: 50%;"></span>
+                            {% if db_ok %}Operational &amp; Healthy (HTTP 200){% else %}Degraded{% endif %}
+                        </h3>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <a href="{% url 'health_check' %}" target="_blank" class="action-btn" style="background-color: #2b1e16; color: #ffffff;" title="Open JSON health check API">
+                            View JSON Health API &rsaquo;
+                        </a>
+                        <a href="{% url 'shipment_list' %}" class="action-btn" style="background-color: #e06d1b; color: #ffffff;" title="Manage shipments">
+                            Manage Shipments &rsaquo;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deployment Metrics Grid -->
+            <h2>Deployment Infrastructure &amp; Environment Diagnostics</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 30px;">
+
+                <!-- 1. Domain & Application -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Application Domain</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2b1e16;">Courier &amp; Logistics</h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        Platform: <strong>{{ brand_name }}</strong><br>
+                        Service: Express delivery, doorstep pickup &amp; cross-border cargo.
+                    </p>
+                </div>
+
+                <!-- 2. Database Connectivity -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Database Engine</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2d6a3f;">
+                        {% if db_ok %}✅ Connected (SQLite3){% else %}❌ Connection Error{% endif %}
+                    </h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        Parcels tracked: <strong>{{ shipment_count }}</strong> records<br>
+                        Registered accounts: <strong>{{ user_count }}</strong> users
+                    </p>
+                </div>
+
+                <!-- 3. WSGI Server Configuration -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">WSGI Production Server</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2b1e16;">Gunicorn / WSGI</h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        Entrypoint: <code>{{ wsgi_app }}</code><br>
+                        Procfile: <code>web: gunicorn mysite.wsgi</code>
+                    </p>
+                </div>
+
+                <!-- 4. Static Files Pipeline -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Static Distribution</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2d6a3f;">
+                        {% if static_root_exists %}✅ Static Pipeline Ready{% else %}⚠️ Run collectstatic{% endif %}
+                    </h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        Root: <code>staticfiles/</code><br>
+                        Cache-busting: <code>MtimeCacheBustStorage</code>
+                    </p>
+                </div>
+
+                <!-- 5. User Media Uploads -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Media Storage</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2d6a3f;">
+                        {% if media_root_exists %}✅ Uploads Active{% else %}⚠️ Folder missing{% endif %}
+                    </h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        Path: <code>media/profile_pics/</code><br>
+                        Max Size Limit: <strong>2MB</strong> (JPG/PNG/WEBP)
+                    </p>
+                </div>
+
+                <!-- 6. Production Security Checklist -->
+                <div class="card" style="margin: 0;">
+                    <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #6b5c4d;">Security &amp; Middleware</p>
+                    <h3 style="margin: 0 0 8px; font-size: 18px; color: #2d6a3f;">✅ Secured</h3>
+                    <p style="margin: 0; font-size: 14px; color: #4a3a2e;">
+                        CSRF Protection: <strong>Enabled</strong><br>
+                        Session Engine: <strong>Enabled</strong><br>
+                        Debug Mode: <strong>{{ debug_mode }}</strong>
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Quick Navigation Card -->
+            <div class="card portal-card">
+                <h3 style="margin-top: 0;">Explore Deployed Application Features</h3>
+                <p style="color: #6b5c4d; font-size: 14px; margin-bottom: 16px;">
+                    Test all key workflows of the deployed <strong>{{ brand_name }}</strong> courier service:
+                </p>
+                <div class="portal-actions">
+                    <a href="{% url 'index' %}" class="btn btn-login">Customer Home Page</a>
+                    <a href="{% url 'track_page' %}" class="btn" style="background-color: #2d6a3f; color: #ffffff;">Live Parcel Tracking</a>
+                    <a href="{% url 'shipment_list' %}" class="btn" style="background-color: #e06d1b; color: #ffffff;">Manage Shipments (CRUD &amp; Pagination)</a>
+                    <a href="{% url 'health_check' %}" target="_blank" class="btn" style="background-color: #2b1e16; color: #ffffff;">JSON Health Endpoint</a>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2026 Hutch and Go Courier &amp; Logistics Ltd. Built for learning purposes.
+    </footer>
+
+</body>
+
+</html>

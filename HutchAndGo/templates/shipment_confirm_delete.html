@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Delete Shipment | {{ brand_name }}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+</head>
+
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <img
+            src="{% static 'images/logo.pg.png' %}"
+            alt="{{ brand_name }} logo"
+            class="logo-img"
+        >
+
+        <span class="brand-name">
+            {{ brand_name }}
+        </span>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <p class="brand-slogan">
+            {{ slogan }}
+        </p>
+
+        <div class="account-links">
+
+            <a
+                href="{% url 'shipment_list' %}"
+                class="header-link"
+            >
+                All Shipments
+            </a>
+
+            <a
+                href="{% url 'account' %}"
+                class="header-link"
+            >
+                My Account
+            </a>
+
+            <a
+                href="{% url 'logout' %}"
+                class="header-link"
+            >
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <section class="auth-main">
+
+        <div class="card auth-card">
+
+            <div class="auth-heading">
+
+                <p class="eyebrow">
+                    Shipment Management
+                </p>
+
+                <h1>
+                    Delete Shipment?
+                </h1>
+
+                <p>
+                    Are you sure you want to permanently delete this shipment?
+                </p>
+
+            </div>
+
+
+            <div style="
+                background-color: #f7f3eb;
+                border: 1px solid #d6caa8;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 25px;
+            ">
+
+                <p>
+                    <strong>Tracking Number:</strong>
+                    {{ shipment.tracking_number }}
+                </p>
+
+                <p>
+                    <strong>Sender:</strong>
+                    {{ shipment.sender_name }}
+                </p>
+
+                <p>
+                    <strong>Recipient:</strong>
+                    {{ shipment.recipient_name }}
+                </p>
+
+                <p>
+                    <strong>Destination:</strong>
+                    {{ shipment.destination }}
+                </p>
+
+                <p style="margin-bottom: 0;">
+                    <strong>Status:</strong>
+                    {{ shipment.status }}
+                </p>
+
+            </div>
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div style="
+                    display: flex;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                ">
+
+                    <button
+                        type="submit"
+                        class="action-btn action-btn-delete"
+                        style="padding: 11px 20px; font-size: 15px;"
+                    >
+                        Yes, Delete Shipment
+                    </button>
+
+                    <a
+                        href="{% url 'shipment_list' %}"
+                        class="btn"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    &copy; 2026 Hutch and Go Courier & Logistics Ltd.
+    Built for learning purposes.
+
+</footer>
+
+</body>
+
+</html>

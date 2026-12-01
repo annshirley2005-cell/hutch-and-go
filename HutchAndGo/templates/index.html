@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hutch and Go | Global Courier & Logistics</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/htmx.min.js' %}" defer></script>
+</head>
+
+<body>
+
+    <!-- Header: logo on the left, slogan and account links on the right -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="Hutch and Go logo" class="logo-img">
+            <span class="brand-name">{{ brand_name }}</span>
+        </div>
+
+        <div class="header-right">
+            <p class="brand-slogan">{{ slogan }}</p>
+            <div class="account-links" aria-label="Account links">
+                <a href="{% url 'track_page' %}" class="header-link">Track Parcel</a>
+                {% if user.is_authenticated %}
+                    <span style="color: #f7f3eb; font-size: 14px;">Hi, <strong>{{ user.first_name|default:user.username }}</strong></span>
+                    <a href="{% url 'shipment_list' %}" class="header-link">Shipments</a>
+                    <a href="{% url 'account' %}" class="header-link">My Account</a>
+                    <a href="{% url 'logout' %}" class="header-link">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="header-link">Login</a>
+                    <a href="{% url 'signup' %}" class="header-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main>
+
+        <!-- Hero section -->
+        <section class="hero-section" aria-label="Welcome banner">
+            <div class="hero-content hero-layout">
+                <div class="hero-text">
+                    <span class="hero-badge">Global Courier &amp; Logistics</span>
+                    {% if user.is_authenticated %}
+                    <h1 class="hero-title">Welcome back, {{ user.first_name|default:user.username }}!</h1>
+                    <p class="hero-subtitle">You are signed in as <span class="user-email">{{ user.email|default:user.username }}</span> — your parcels are in good hands.</p>
+                    <a href="{% url 'account' %}" class="hero-cta">Go to My Dashboard</a>
+                    {% else %}
+                    <h1 class="hero-title">Ship Anything, Anywhere</h1>
+                    <p class="hero-subtitle">{{ slogan }} — fast, reliable delivery across 50+ countries.</p>
+                    <a href="{% url 'signup' %}" class="hero-cta">Get Started Today</a>
+                    {% endif %}
+                </div>
+                <img src="{% static 'images/hero-delivery.png' %}" alt="Hutch and Go delivery van with parcels" class="hero-image">
+            </div>
+        </section>
+
+        <!-- Stats strip -->
+        <div class="stats-grid" aria-label="Company statistics">
+            <div class="stat-card">
+                <span class="stat-icon">🌍</span>
+                <div class="stat-value">50+</div>
+                <div class="stat-label">Countries Served</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <div class="stat-value">1M+</div>
+                <div class="stat-label">Parcels Delivered</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">⚡</span>
+                <div class="stat-value">98%</div>
+                <div class="stat-label">On-Time Delivery</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🕐</span>
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Customer Support</div>
+            </div>
+        </div>
+
+        <!-- About section -->
+        <section id="about" class="welcome-banner">
+            <h2>Welcome to Hutch and Go</h2>
+            <p>
+                Hutch and Go is a fast-growing courier and logistics platform designed to handle your delivery needs with efficiency and speed. Built with modern logistics technology, we help your parcels move smoothly from dispatch to destination.
+            </p>
+        </section>
+
+        <!-- Trust section -->
+        <section id="trust">
+            <h2>Trusted Across Nations</h2>
+            <div class="card highlight-card trust-grid">
+                <div>
+                    <p>
+                        We connect businesses and individuals across 50+ countries. Our team handles cross-border customs, express air freight, and local last-mile deliveries with care and reliability.
+                    </p>
+                    <p style="margin-bottom: 0; color: #2d6a3f; font-weight: bold;">✓ Real-time parcel tracking &nbsp; ✓ Secure handling &nbsp; ✓ Verified partners</p>
+                </div>
+                <img src="{% static 'images/dashboard-preview.png' %}" alt="Team member reviewing live shipment data on a laptop" class="section-image">
+            </div>
+        </section>
+
+        <!-- Partners section -->
+        <section id="partners">
+            <h2>Trusted E-Commerce Partners</h2>
+            <div class="card">
+                <p>We support shipping and fulfillment for leading businesses:</p>
+                <div class="partners-list">
+                    <span class="badge">Shopify Stores</span>
+                    <span class="badge">WooCommerce Sellers</span>
+                    <span class="badge">Amazon Merchants</span>
+                    <span class="badge">Global Retailers</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services section -->
+        <section id="offerings">
+            <h2>Our Core Offerings</h2>
+            <div class="services-grid">
+                <div class="card service-card">
+                    <img src="{% static 'images/service-express.png' %}" alt="Cargo being loaded onto an airplane for express delivery" class="service-image">
+                    <h3>🚀 Express Delivery</h3>
+                    <p>Priority same-day and next-day shipping for urgent packages.</p>
+                </div>
+                <div class="card service-card">
+                    <img src="{% static 'images/service-pickup.png' %}" alt="Parcels waiting at a doorstep for pickup" class="service-image">
+                    <h3>📦 Doorstep Pickup</h3>
+                    <p>Schedule convenient package pickups from your location.</p>
+                </div>
+                <div class="card service-card">
+                    <img src="{% static 'images/service-cargo.png' %}" alt="Cargo ship unloading shipping containers" class="service-image">
+                    <h3>🌐 Cross-Border Cargo</h3>
+                    <p>Reliable international freight shipping with end-to-end management.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials section -->
+        <section id="testimonials">
+            <h2>What Our Customers Say</h2>
+            <div class="card testimonial-card">
+                <img src="{% static 'images/avatar.png' %}" alt="Portrait of Alex M." class="testimonial-avatar">
+                <div>
+                    <p class="quote">"Hutch and Go has completely transformed our e-commerce delivery timelines. Packages arrive fast, and customer support is excellent!"</p>
+                    <p class="author">— Alex M., E-Commerce Business Owner</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Delivery cost calculator (HTMX) -->
+        <section id="calculator">
+            <h2>Delivery Cost Calculator</h2>
+            <p style="color: #6b5c4d; font-size: 14px; margin-bottom: 14px;">
+                Get an instant price estimate based on weight and transport mode — updates live as you type.
+            </p>
+
+            <div class="calculator-grid">
+                <form class="card calc-form"
+                      hx-post="{% url 'calculate_shipping' %}"
+                      hx-target="#quote-result"
+                      hx-swap="innerHTML"
+                      hx-trigger="input changed delay:300ms, change, submit"
+                      hx-indicator="#calc-spinner">
+                    {% csrf_token %}
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="sender_city">Sender City</label>
+                            <input class="form-input" type="text" id="sender_city" name="sender_city"
+                                   placeholder="e.g. Mumbai" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="sender_pincode">Sender Pincode</label>
+                            <input class="form-input" type="text" id="sender_pincode" name="sender_pincode"
+                                   placeholder="e.g. 400001" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination_country">Destination Country</label>
+                        <select class="form-input" id="destination_country" name="destination_country">
+                            <option value="India" selected>🇮🇳 India (Domestic)</option>
+                            <option value="Australia">🇦🇺 Australia (starts ₹3,000 / 250g)</option>
+                            <option value="United States">🇺🇸 United States (starts ₹3,000)</option>
+                            <option value="Canada">🇨🇦 Canada (starts ₹3,000)</option>
+                            <option value="United Kingdom">🇬🇧 United Kingdom (starts ₹2,500)</option>
+                            <option value="Germany">🇩🇪 Germany (starts ₹2,500)</option>
+                            <option value="France">🇫🇷 France (starts ₹2,500)</option>
+                            <option value="United Arab Emirates">🇦🇪 UAE / Dubai (starts ₹1,800)</option>
+                            <option value="Singapore">🇸🇬 Singapore (starts ₹2,000)</option>
+                            <option value="New Zealand">🇳🇿 New Zealand (starts ₹3,000)</option>
+                            <option value="Other">🌐 Other International</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="destination_city">Destination City</label>
+                            <input class="form-input" type="text" id="destination_city" name="destination_city"
+                                   placeholder="e.g. Sydney or Bengaluru" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="destination_pincode">Destination Pincode</label>
+                            <input class="form-input" type="text" id="destination_pincode" name="destination_pincode"
+                                   placeholder="e.g. 2000 or 560001" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight">Parcel Weight</label>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                            <input class="form-input" type="number" id="weight" name="weight"
+                                   placeholder="e.g. 250 or 0.25" min="0.01" step="any" inputmode="decimal" required>
+                            <select class="form-input" id="weight_unit" name="weight_unit">
+                                <option value="gm">Grams (gm)</option>
+                                <option value="kg" selected>Kg</option>
+                            </select>
+                        </div>
+                        <small style="color: #6b5c4d; font-size: 12px; margin-top: 4px; display: block;">
+                            For 250 gm, select "Grams" and enter 250 (or "Kg" and enter 0.25).
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transport_mode">Transport Mode</label>
+                        <select class="form-input" id="transport_mode" name="transport_mode">
+                            <option value="Air">✈️ Air Express (Priority / International)</option>
+                            <option value="Road" selected>🚚 Road Transport (Standard Domestic)</option>
+                            <option value="Sea">🚢 Sea Cargo (Ocean Freight)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-login btn-full">Calculate Cost</button>
+                    <span id="calc-spinner" class="htmx-indicator spinner" aria-hidden="true"></span>
+                </form>
+
+                <div id="quote-result" class="quote-result" aria-live="polite">
+                    <div class="quote-card quote-card--idle">
+                        <p class="quote-card__label">Estimated Cost</p>
+                        <p class="quote-card__price quote-card__price--muted">₹—</p>
+                        <p class="quote-card__message">Enter weight and destination to see live courier pricing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="section-divider">
+ 
+        <!-- Link to the separate login page -->
+        <section id="portal" aria-labelledby="portal-title">
+            <h2 id="portal-title">Ready to Manage Your Deliveries?</h2>
+            <div class="card portal-card">
+                {% if user.is_authenticated %}
+                    <p class="user-email">You are signed in as <strong class="username-display">{{ user.username }}</strong> (<span class="user-email">{{ user.email }}</span>).</p>
+                    <div class="portal-actions">
+                        <a href="{% url 'account' %}" class="btn btn-login">Go to My Account</a>
+                        <a href="{% url 'logout' %}" class="btn btn-signup">Logout</a>
+                    </div>
+                {% else %}
+                    <p>Sign in to view shipments, delivery records, and parcel services.</p>
+                    <div class="portal-actions">
+                        <a href="{% url 'login' %}" class="btn btn-login">Login</a>
+                        <a href="{% url 'signup' %}" class="btn btn-signup">Sign Up</a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2026 Hutch and Go Courier & Logistics Ltd. Built for learning purposes. | <a href="{% url 'deployment_status' %}" style="color: inherit; text-decoration: underline;">System Deployment Status</a>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>

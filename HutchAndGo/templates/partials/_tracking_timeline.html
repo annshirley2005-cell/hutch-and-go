@@ -1,0 +1,100 @@
+{# HTMX partial: parcel tracking timeline. Rendered by tracking_fragment view. #}
+{% if not_found %}
+<div class="track-empty" role="alert">
+    <span class="track-empty__icon">🔎</span>
+    <h3>Parcel not found</h3>
+    <p>We could not find a parcel with tracking number <strong>{{ tracking_number }}</strong>. Please check and try again.</p>
+</div>
+
+{% elif shipment %}
+<div class="timeline-panel"
+     id="timeline-panel"
+     hx-get="{% url 'tracking_fragment' %}?tracking_number={{ shipment.tracking_number|urlencode }}"
+     hx-trigger="every 15s"
+     hx-target="#timeline-panel"
+     hx-swap="outerHTML">
+
+    <div class="timeline-panel__head">
+        <div>
+            <p class="eyebrow">Live Tracking</p>
+            <h3 class="timeline-panel__tn">{{ shipment.tracking_number }}</h3>
+            <p class="timeline-panel__route">
+                {{ shipment.sender_name }}{% if shipment.sender_city %} ({{ shipment.sender_city }}){% endif %}
+                ➜
+                {{ shipment.destination_city|default:shipment.destination }}{% if shipment.destination_country and shipment.is_cross_border %}, {{ shipment.destination_country }}{% endif %}
+            </p>
+            <p class="timeline-panel__route" style="margin-top: 6px;">
+                {% if shipment.is_cross_border %}
+                <span class="badge" style="background-color: #6b3f22; color: #ffffff;">✈ Cross-Border · {{ shipment.destination_country }}{% if shipment.zone %} · Zone {{ shipment.zone }}{% endif %}</span>
+                {% else %}
+                <span class="badge" style="background-color: #2d6a3f; color: #ffffff;">🚚 Domestic India</span>
+                {% endif %}
+                {% if shipment.transport_mode %}
+                <span class="badge" style="background-color: #4a3d31; color: #ffffff;">
+                    {% if shipment.transport_mode == 'Air' %}✈️ Air Express{% elif shipment.transport_mode == 'Sea' %}🚢 Sea Cargo{% else %}🚚 Road Transport{% endif %}
+                </span>
+                {% endif %}
+                {% if shipment.quoted_cost %}
+                <span class="badge" style="background-color: #e06d1b; color: #ffffff;">₹{{ shipment.quoted_cost|floatformat:0 }} quoted</span>
+                {% endif %}
+            </p>
+        </div>
+        <span class="status-pill status-pill--{{ shipment.status|slugify }}">{{ shipment.get_status_display }}</span>
+    </div>
+
+    {# ---- Milestone stepper ---- #}
+    <ol class="milestones" aria-label="Delivery progress">
+        {% for m in milestones %}
+        <li class="milestone {% if m.done %}milestone--done{% endif %} {% if m.active %}milestone--active{% endif %}">
+            <span class="milestone__dot">
+                {% if m.done %}✓{% else %}{{ m.index|add:1 }}{% endif %}
+            </span>
+            <span class="milestone__label">{{ m.label }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+
+    <div class="progress-track" role="progressbar" aria-valuenow="{{ progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill progress-fill--{{ progress_pct }}"></div>
+    </div>
+
+    <p class="timeline-panel__location">
+        📍 <strong>{{ shipment.current_location|default:"Awaiting first scan" }}</strong>
+    </p>
+
+    {# ---- Scrolling log of milestones ---- #}
+    <ul class="track-log" aria-label="Shipment event log">
+        {% for log in logs %}
+        <li class="track-log__item {% if log.id == latest_log_id %}track-log__item--latest{% endif %}">
+            <span class="track-log__bullet"></span>
+            <div class="track-log__body">
+                <p class="track-log__status">{{ log.get_status_display }}</p>
+                <p class="track-log__meta">
+                    {% if log.location %}{{ log.location }} · {% endif %}{{ log.created_at|date:"d M Y, H:i" }}
+                </p>
+                {% if log.note %}<p class="track-log__note">{{ log.note }}</p>{% endif %}
+            </div>
+        </li>
+        {% empty %}
+        <li class="track-log__item">
+            <span class="track-log__bullet"></span>
+            <div class="track-log__body">
+                <p class="track-log__status">Ordered</p>
+                <p class="track-log__meta">Booking received · {{ shipment.created_at|date:"d M Y, H:i" }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <p class="timeline-panel__live">
+        <span class="live-dot" aria-hidden="true"></span> Auto-refreshing every 15 seconds
+    </p>
+</div>
+
+{% else %}
+<div class="track-empty track-empty--hint">
+    <span class="track-empty__icon">📦</span>
+    <h3>Track your parcel</h3>
+    <p>Enter a tracking number above (e.g. <strong>HNG-89214</strong>) to see the live delivery timeline.</p>
+</div>
+{% endif %}

@@ -1,0 +1,351 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | {{ brand_name }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Header: logo on the left, slogan and account links on the right -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="{{ brand_name }} logo" class="logo-img">
+            <div>
+                <span class="brand-name">{{ brand_name }}</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <p class="brand-slogan">{{ slogan }}</p>
+            <div class="account-links" aria-label="Account links">
+                <a href="{% url 'index' %}" class="header-link">Home</a>
+                <a href="{% url 'shipment_list' %}" class="header-link">All Shipments</a>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'admin:index' %}" class="header-link">Django Admin</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="header-link">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+        <div class="messages" style="margin-bottom: 20px;">
+            {% for message in messages %}
+            <p class="form-status {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="alert">
+                {{ message }}
+            </p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Account Greeting Section -->
+        <section id="account-header">
+            <p class="eyebrow" style="margin-bottom: 4px;">Customer Account Portal</p>
+            <h2>Welcome to Your Account, {{ display_name|default:user.first_name|default:user.username }}!</h2>
+            <p>Your account is successfully connected to Hutch and Go. You can manage your profile, view deliveries, and track parcels below.</p>
+        </section>
+
+        <!-- Account Details Card -->
+        <section id="profile-info">
+            <h2>Account Details</h2>
+            <div class="card highlight-card">
+                <!-- User Profile Picture & Upload Controls -->
+                <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #e8dfd3;">
+                    <div>
+                        <img src="{{ profile.image_url }}" alt="{{ user.username }} profile picture" class="testimonial-avatar" style="width: 80px; height: 80px; min-width: 80px; object-fit: cover;">
+                    </div>
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="margin-bottom: 4px;">{{ display_name|default:user.get_full_name|default:user.username }}</h3>
+                        {% if profile.profile_picture %}
+                        <p style="margin: 0 0 10px; color: #6b5c4d; font-size: 13px;">Profile picture uploaded. Click below to remove it.</p>
+                        {% else %}
+                        <p style="margin: 0 0 10px; color: #6b5c4d; font-size: 13px;">Upload a profile picture (JPG, JPEG, PNG, or WEBP, max 2MB).</p>
+                        {% endif %}
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                            {% if profile.profile_picture %}
+                            <form id="profile-remove-form" method="post" action="{% url 'account' %}" style="margin: 0; display: inline-block;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove_picture">
+                                <button type="submit" class="btn" style="background-color: #8b2500; color: #ffffff; padding: 8px 16px;" onclick="return confirm('Are you sure you want to remove your profile picture?');">Remove Picture</button>
+                            </form>
+                            {% else %}
+                            <form id="profile-picture-form" method="post" enctype="multipart/form-data" action="{% url 'account' %}" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="upload_picture">
+                                <input type="file" id="profile-file-input" name="profile_picture" class="form-input" accept=".jpg,.jpeg,.png,.webp,.jfif,image/*" style="max-width: 280px; padding: 6px 10px;">
+                                <button type="submit" class="btn btn-login" style="padding: 8px 16px;">Upload Picture</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <p id="profile-file-error" class="form-status error" style="display: none; margin-top: 8px;"></p>
+                    </div>
+                </div>
+
+                <div class="account-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Full Name</p>
+                        <p style="margin: 4px 0 0; font-size: 16px; font-weight: bold; color: #2b1e16;">
+                            {{ display_name|default:user.get_full_name|default:user.username }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Username</p>
+                        <p style="margin: 4px 0 0; font-size: 16px; font-weight: bold; color: #2b1e16;">
+                            {{ user.username }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Email Address</p>
+                        <p class="user-email" style="margin: 4px 0 0; font-size: 16px; font-weight: bold; color: #2b1e16;">
+                            {{ user.email|default:"No email provided" }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Date Registered</p>
+                        <p style="margin: 4px 0 0; font-size: 16px; font-weight: bold; color: #2b1e16;">
+                            {{ user.date_joined|date:"F d, Y" }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Account Status</p>
+                        <p style="margin: 4px 0 0;">
+                            <span class="badge" style="background-color: #2d6a3f; color: #ffffff;">Active</span>
+                        </p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 13px; color: #6b5c4d; font-weight: bold; text-transform: uppercase;">Account Type</p>
+                        <p style="margin: 4px 0 0; font-size: 14px; color: #2b1e16;">
+                            {% if user.is_superuser %}
+                            <span class="badge" style="background-color: #e06d1b; color: #ffffff;">Superuser / Admin</span>
+                            {% elif user.is_staff %}
+                            <span class="badge" style="background-color: #6b3f22; color: #ffffff;">Staff Member</span>
+                            {% else %}
+                            <span class="badge">Standard Registered User</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deliveries / Shipments section -->
+        <section id="shipments">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <h2 style="border-bottom: none; margin-bottom: 0;">Your Shipments & Deliveries</h2>
+                <a href="{% url 'shipment_create' %}" class="add-new-btn" style="margin-bottom: 0;" title="Add a new shipment">+ Add New Shipment</a>
+            </div>
+            {% if shipments %}
+            <div style="overflow-x: auto;">
+                <table class="crud-table" aria-label="Your shipments table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tracking #</th>
+                            <th scope="col">Sender</th>
+                            <th scope="col">Recipient</th>
+                            <th scope="col">Destination</th>
+                            <th scope="col" class="col-route">Route</th>
+                            <th scope="col" class="col-mode">Mode</th>
+                            <th scope="col">Weight</th>
+                            <th scope="col" class="col-status">Status</th>
+                            <th scope="col">Cost</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in shipments %}
+                        <tr>
+                            <td><strong>{{ item.tracking_number }}</strong></td>
+                            <td>
+                                <div><strong>{{ item.sender_name }}</strong></div>
+                                {% if item.sender_city or item.sender_pincode %}
+                                <div style="font-size: 12px; color: #6b5c4d; margin-top: 2px;">
+                                    📍 {{ item.sender_city }}{% if item.sender_pincode %} ({{ item.sender_pincode }}){% endif %}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.recipient_name }}</td>
+                            <td>
+                                <div><strong>{{ item.destination_city|default:item.destination }}</strong></div>
+                                {% if item.destination_pincode %}
+                                <div style="font-size: 12px; color: #6b5c4d; margin-top: 2px;">
+                                    PIN: {{ item.destination_pincode }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="col-route">
+                                {% if item.route_type == 'Cross-Border' or item.is_cross_border %}
+                                <span class="badge badge-route badge-cross-border" title="International Shipment">
+                                    ✈️ {{ item.destination_country }}
+                                </span>
+                                {% else %}
+                                <span class="badge badge-route badge-domestic" title="Domestic Delivery">
+                                    🚚 India (Domestic)
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="col-mode">
+                                <span class="badge badge-mode">
+                                    {% if item.transport_mode == 'Air' %}✈️ Air
+                                    {% elif item.transport_mode == 'Sea' %}🚢 Sea
+                                    {% else %}🚚 Road{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ item.weight_kg }} kg</td>
+                            <td class="col-status">
+                                <span class="badge badge-status badge-status-{{ item.status|slugify }}">{{ item.status }}</span>
+                            </td>
+                            <td><strong>{% if item.quoted_cost %}₹{{ item.quoted_cost|floatformat:2 }}{% else %}—{% endif %}</strong></td>
+                            <td>
+                              <div class="action-buttons">
+
+                                 <a href="{% url 'shipment_update' item.id %}"
+                                     class="action-btn action-btn-edit"
+                                     title="Edit shipment">
+                                       Edit
+                                 </a>
+
+                                  <a href="{% url 'shipment_delete' item.id %}"
+                                      class="action-btn action-btn-delete"
+                                      title="Delete shipment">
+                                       Delete
+                                  </a>
+
+                                  <a href="{% url 'track_page' %}?tracking_number={{ item.tracking_number }}"
+                                     class="action-btn"
+                                     style="background-color: #2d6a3f; color: #ffffff;"
+                                     title="Track shipment">
+                                      Track
+                                 </a>
+
+                                </div>  
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if shipment_page_obj and shipment_page_obj.has_other_pages %}
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e8dfd3;">
+                <div style="color: #6b5c4d; font-size: 13px;">
+                    Page <strong>{{ shipment_page_obj.number }}</strong> of <strong>{{ shipment_page_obj.paginator.num_pages }}</strong>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    {% if shipment_page_obj.has_previous %}
+                    <a href="?page={{ shipment_page_obj.previous_page_number }}" class="action-btn" style="background-color: #e06d1b; color: #ffffff;" title="Previous page">&lsaquo; Previous</a>
+                    {% endif %}
+                    {% if shipment_page_obj.has_next %}
+                    <a href="?page={{ shipment_page_obj.next_page_number }}" class="action-btn" style="background-color: #e06d1b; color: #ffffff;" title="Next page">Next &rsaquo;</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📦</div>
+                <h3>No shipments yet</h3>
+                <p>No shipments found for your account. You can book a parcel or track an existing consignment at any time.</p>
+                <a href="{% url 'shipment_create' %}" class="add-new-btn" style="margin-bottom: 0;" title="Add a new shipment">+ Add New Shipment</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Quick actions -->
+        <section id="account-actions">
+            <h2>Account Actions</h2>
+            <div class="card portal-card">
+                <p>Manage your account or explore services:</p>
+                <div class="portal-actions">
+                    <a href="{% url 'shipment_list' %}" class="btn btn-login">Manage All Shipments</a>
+                    <a href="{% url 'deployment_status' %}" class="btn" style="background-color: #2d6a3f; color: #ffffff;">System Deployment Status</a>
+                    <a href="{% url 'index' %}" class="btn" style="background-color: #6b5c4d; color: #ffffff;">Return to Main Website</a>
+                    {% if user.is_staff or user.is_superuser %}
+                    <a href="{% url 'admin:index' %}" class="btn" style="background-color: #2b1e16;">Go to Django Admin</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="btn btn-signup">Logout</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2026 Hutch and Go Courier & Logistics Ltd. Built for learning purposes.
+    </footer>
+
+    <!-- Client-side Profile Image Validation -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('profile-picture-form');
+        var fileInput = document.getElementById('profile-file-input');
+        var errorBox = document.getElementById('profile-file-error');
+
+        if (form && fileInput) {
+            form.addEventListener('submit', function(e) {
+                var file = fileInput.files[0];
+                if (!file) {
+                    e.preventDefault();
+                    showError('Please choose an image file before clicking upload.');
+                    return false;
+                }
+
+                // 1. File size validation (Max 2MB)
+                var maxBytes = 2 * 1024 * 1024; // 2MB
+                if (file.size > maxBytes) {
+                    e.preventDefault();
+                    showError('Image size cannot exceed 2MB. Please select a smaller file.');
+                    return false;
+                }
+
+                // 2. File type validation (.jpg, .jpeg, .png, .webp, .jfif)
+                var allowed = ['jpg', 'jpeg', 'png', 'webp', 'jfif'];
+                var parts = file.name.split('.');
+                var ext = parts.length > 1 ? parts.pop().toLowerCase() : '';
+                if (!allowed.includes(ext)) {
+                    e.preventDefault();
+                    showError('Invalid file format. Please choose a JPG, JPEG, PNG, WEBP, or JFIF image.');
+                    return false;
+                }
+
+                hideError();
+            });
+
+            function showError(msg) {
+                if (errorBox) {
+                    errorBox.textContent = msg;
+                    errorBox.style.display = 'block';
+                    errorBox.style.fontWeight = 'bold';
+                    errorBox.style.color = '#b42318';
+                }
+                if (fileInput) {
+                    fileInput.style.borderColor = '#b42318';
+                }
+            }
+
+            function hideError() {
+                if (errorBox) {
+                    errorBox.textContent = '';
+                    errorBox.style.display = 'none';
+                }
+                if (fileInput) {
+                    fileInput.style.borderColor = '';
+                }
+            }
+
+            fileInput.addEventListener('change', function() {
+                hideError();
+            });
+        }
+    });
+    </script>
+</body>
+
+</html>

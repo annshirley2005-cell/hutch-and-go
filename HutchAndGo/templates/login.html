@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Hutch and Go</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-page">
+
+    <!-- The same header and logo are used on every page -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="Hutch and Go logo" class="logo-img">
+            <span class="brand-name">Hutch and Go</span>
+        </div>
+        <div class="header-right">
+            <p class="brand-slogan">Your parcel, our promise.</p>
+            <a href="{% url 'index' %}" class="back-link">Back to Home</a>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <section class="card auth-card" aria-labelledby="login-title">
+            <div class="auth-heading">
+                <p class="eyebrow">Hutch and Go customer portal</p>
+                <h1 id="login-title">Login to your account</h1>
+                <p>View your shipments and manage your deliveries.</p>
+            </div>
+
+            {% if messages %}
+            <div class="messages" style="margin-bottom: 15px;">
+                {% for message in messages %}
+                <p class="form-status {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="alert">
+                    {{ message }}
+                </p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- JavaScript checks the form before it is sent. -->
+            <form id="login-form" class="login-form" action="{% url 'login' %}" method="post" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="login-username">Username / Email</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        class="form-input"
+                        placeholder="Enter your username or email"
+                        value="{{ username|default:'' }}"
+                        autocomplete="username"
+                        required
+                        aria-describedby="username-error"
+                    >
+                    <p id="username-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        class="form-input"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                        aria-describedby="password-error"
+                    >
+                    <p id="password-error" class="field-error" role="alert"></p>
+                </div>
+
+                <button type="submit" class="btn btn-submit btn-full">Login</button>
+                <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-note">
+                New to Hutch and Go? <a href="{% url 'signup' %}">Create an account</a>
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Hutch and Go Courier & Logistics Ltd. Built for learning purposes.
+    </footer>
+
+    <script src="{% static 'js/script.js' %}" defer></script>
+</body>
+
+</html>

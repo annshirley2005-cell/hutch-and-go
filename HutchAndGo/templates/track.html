@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Parcel | {{ brand_name|default:"Hutch and Go" }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/htmx.min.js' %}" defer></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <img src="{% static 'images/logo.pg.png' %}" alt="Hutch and Go logo" class="logo-img">
+            <span class="brand-name">Hutch and Go</span>
+        </div>
+        <div class="header-right">
+            <p class="brand-slogan">Your parcel, our promise.</p>
+            <div class="account-links" aria-label="Account links">
+                <a href="{% url 'index' %}" class="header-link">Home</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account' %}" class="header-link">My Account</a>
+                <a href="{% url 'logout' %}" class="header-link">Logout</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="header-link">Login</a>
+                <a href="{% url 'signup' %}" class="header-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="track-main">
+        <section id="track-search">
+            <p class="eyebrow" style="text-align: center; margin-bottom: 6px;">Real-Time Updates</p>
+            <h2 style="text-align: center; border-bottom: none;">Track Your Parcel</h2>
+            <p style="text-align: center; color: #6b5c4d; margin-bottom: 22px;">
+                Enter your tracking number to watch every milestone live — the timeline refreshes itself every 15 seconds.
+            </p>
+
+            <form class="track-form card"
+                  hx-get="{% url 'tracking_fragment' %}"
+                  hx-target="#timeline-panel-container"
+                  hx-swap="innerHTML"
+                  hx-trigger="submit"
+                  hx-indicator="#track-spinner">
+                <div class="form-group" style="flex: 1;">
+                    <label for="tracking_number">Tracking Number</label>
+                    <input class="form-input" type="text" id="tracking_number" name="tracking_number"
+                           placeholder="e.g. HNG-89214" autocomplete="off" required>
+                </div>
+                <button type="submit" class="btn btn-login track-form__btn">
+                    <span>Track Parcel</span>
+                </button>
+                <span id="track-spinner" class="htmx-indicator spinner" aria-hidden="true"></span>
+            </form>
+
+            <div id="timeline-panel-container" class="timeline-container">
+                <div class="track-empty track-empty--hint">
+                    <span class="track-empty__icon">📦</span>
+                    <h3>Track your parcel</h3>
+                    <p>Enter a tracking number above (e.g. <strong>HNG-89214</strong>) to see the live delivery timeline.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Hutch and Go Courier &amp; Logistics Ltd. Built for learning purposes.
+    </footer>
+
+</body>
+
+</html>
