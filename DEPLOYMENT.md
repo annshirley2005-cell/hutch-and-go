@@ -190,3 +190,10 @@ Once running, the application includes two built-in operational endpoints:
 
 **Q4: What is the purpose of the `Procfile`?**
 > **Answer**: `Procfile` is a configuration file used by cloud platforms (Render, Heroku, Railway) to specify the exact command that starts the web application worker process (e.g. `web: gunicorn mysite.wsgi:application`).
+
+
+## CRUD Operations (Hutch and Go)
+- Create Shipment: `/shipments/create/`
+- Read / List Shipments: `/shipments/`
+- Update Shipment: `/shipments/<id>/edit/`
+- Delete Shipment: `/shipments/<id>/delete/`
