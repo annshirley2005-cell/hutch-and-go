@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django collected static files
+staticfiles/
+
+# Zip archives & temporary test files
+*.zip
+sample_valid_avatar.jpg
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
